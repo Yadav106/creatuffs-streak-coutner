@@ -1,11 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { markTodayAsDone, unmarkTodayAsDone } from "./actions";
 
 export const dynamic = "force-dynamic";
 
 const roster = ["Sahil", "Myst", "Prakhar", "Srishti", "Ashmitha", "Mazin", "Totah"];
-const dayInMs = 24 * 60 * 60 * 1000;
 const weekDayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const monthLabels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -66,15 +66,6 @@ function buildMonthHeatmap(year: number) {
   });
 }
 
-function getElapsedYearDays(year: number) {
-  const today = startOfUtcDay(new Date());
-  const start = new Date(Date.UTC(year, 0, 1));
-  const end = new Date(Date.UTC(year, 11, 31));
-  const boundedToday = today < start ? start : today > end ? end : today;
-
-  return Math.floor((boundedToday.getTime() - start.getTime()) / dayInMs) + 1;
-}
-
 export async function generateStaticParams() {
   return roster.map((name) => ({
     slug: memberSlug(name),
@@ -108,9 +99,6 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
   );
   const submittedDays = new Set(yearSubmissions.map((submission) => dateKey(submission.day)));
   const heatmapMonths = buildMonthHeatmap(year);
-  const elapsedYearDays = getElapsedYearDays(year);
-  const missedDays = Math.max(elapsedYearDays - submittedDays.size, 0);
-  const successRate = elapsedYearDays > 0 ? Math.round((submittedDays.size / elapsedYearDays) * 100) : 0;
   const submittedToday = submittedDays.has(dateKey(new Date()));
 
   return (
@@ -139,6 +127,37 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
             </Link>
           </nav>
         </header>
+
+        <section className="rounded-lg border border-[#1d3766] bg-[#071638] p-5 shadow-2xl shadow-black/25">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm font-medium uppercase tracking-[0.16em] text-[#83b7ff]">Today</p>
+              <h2 className="mt-1 text-2xl font-semibold text-white">
+                {submittedToday ? "Marked as done" : "Not marked yet"}
+              </h2>
+            </div>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              <form action={markTodayAsDone}>
+                <input type="hidden" name="member" value={slug} />
+                <button
+                  type="submit"
+                  className="w-full rounded-md bg-[#26d07c] px-4 py-2 text-sm font-semibold text-[#02140b] transition hover:bg-[#62eba4] sm:w-auto"
+                >
+                  Mark today as done
+                </button>
+              </form>
+              <form action={unmarkTodayAsDone}>
+                <input type="hidden" name="member" value={slug} />
+                <button
+                  type="submit"
+                  className="w-full rounded-md border border-[#405f99] bg-[#081a42] px-4 py-2 text-sm font-semibold text-[#c5d9f5] transition hover:border-[#83b7ff] hover:text-white sm:w-auto"
+                >
+                  Unmark today as done
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
 
           <section className="flex flex-row w-full gap-5">
           <div className="grow rounded-lg border border-[#1d3766] bg-[#071638] p-5 shadow-2xl shadow-black/25">
