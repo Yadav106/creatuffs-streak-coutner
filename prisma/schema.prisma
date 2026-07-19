@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Member {
+  id               String       @id @default(auto()) @map("_id") @db.ObjectId
+  name             String
+  currentStreak    Int          @default(0)
+  bestStreak       Int          @default(0)
+  totalSubmissions Int          @default(0)
+  lastSubmissionAt DateTime?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  submissions      Submission[]
+}
+
+model Submission {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  memberId    String   @db.ObjectId
+  day         DateTime
+  content     String?
+  submittedAt DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  member      Member   @relation(fields: [memberId], references: [id])
+
+  @@unique([memberId, day])
+  @@index([day])
+  @@index([memberId])
+}
+
+model GroupStats {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  currentStreak    Int       @default(0)
+  bestStreak       Int       @default(0)
+  lastCompletedDay DateTime?
+  updatedAt        DateTime  @updatedAt
+}
