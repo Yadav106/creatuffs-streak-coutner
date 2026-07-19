@@ -28,7 +28,10 @@ function dateKey(value: Date) {
 
 function calculateGroupStreak(submissionDays: Set<string>, today: Date) {
   let streak = 0;
-  let cursor = startOfUtcDay(today);
+  const todayStart = startOfUtcDay(today);
+  let cursor = submissionDays.has(todayStart.toISOString())
+    ? todayStart
+    : new Date(todayStart.getTime() - dayInMs);
 
   while (submissionDays.has(cursor.toISOString())) {
     streak += 1;
