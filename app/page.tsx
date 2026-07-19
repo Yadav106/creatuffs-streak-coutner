@@ -38,6 +38,10 @@ function calculateGroupStreak(submissionDays: Set<string>, today: Date) {
   return streak;
 }
 
+function memberSlug(name: string) {
+  return name.toLowerCase().replace(/\s+/g, "-");
+}
+
 async function getDashboardData() {
   const today = startOfUtcDay(new Date());
   const todayKey = today.toISOString();
@@ -158,7 +162,14 @@ export default async function Home() {
               <tbody>
                 {data.memberRows.map((member) => (
                   <tr key={member.name} className="border-b border-[#102855] text-[#edf4ff] last:border-b-0">
-                    <td className="px-5 py-4 font-medium text-white">{member.name}</td>
+                    <td className="px-5 py-4 font-medium text-white">
+                      <Link
+                        key={member.name}
+                        href={`/members/${memberSlug(member.name)}`}
+                      >
+                        {member.name}
+                      </Link>
+                    </td>
                     <td className="px-5 py-4">{member.currentStreak}</td>
                     <td className="px-5 py-4">{member.bestStreak}</td>
                     <td className="px-5 py-4">{member.totalSubmissions}</td>
