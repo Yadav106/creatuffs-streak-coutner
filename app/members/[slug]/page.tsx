@@ -1,12 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { MemberHeatmap } from "./heatmap";
 import { markTodayAsDone, unmarkTodayAsDone } from "./actions";
 
 export const dynamic = "force-dynamic";
 
 const roster = ["Sahil", "Myst", "Prakhar", "Srishti", "Ashmitha", "Mazin", "Totah"];
-const weekDayLabels = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const monthLabels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function memberSlug(name: string) {
@@ -99,7 +99,21 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
   );
   const submittedDays = new Set(yearSubmissions.map((submission) => dateKey(submission.day)));
   const heatmapMonths = buildMonthHeatmap(year);
+  const today = startOfUtcDay(new Date());
   const submittedToday = submittedDays.has(dateKey(new Date()));
+  const interactiveHeatmapMonths = heatmapMonths.map((month) => ({
+    label: month.label,
+    days: month.weeks.flat().map((day) =>
+      day
+        ? {
+            iso: day.toISOString(),
+            label: formatDate(day),
+            submitted: submittedDays.has(dateKey(day)),
+            future: day > today,
+          }
+        : null,
+    ),
+  }));
 
   return (
     <main className="min-h-screen bg-[#020a1f] text-[#edf4ff]">
@@ -189,51 +203,7 @@ export default async function MemberProfilePage({ params }: { params: Promise<{ 
             </span>
           </div>
 
-          <div className="mt-6 overflow-x-auto pb-2">
-            <div className="min-w-[1180px]">
-              <div className="flex gap-4">
-                <div className="mt-7 grid grid-rows-7 gap-1 text-[10px] leading-4 text-[#6f8bb7]">
-                  {weekDayLabels.map((day) => (
-                    <span key={day}>{day}</span>
-                  ))}
-                </div>
-
-                <div className="flex gap-5">
-                  {heatmapMonths.map((month) => (
-                    <div key={month.label}>
-                      <p className="mb-2 h-5 text-xs text-[#83b7ff]">{month.label}</p>
-                      <div className="grid grid-flow-col grid-rows-7 gap-1">
-                        {month.weeks.flat().map((day, index) => {
-                          const submitted = day ? submittedDays.has(dateKey(day)) : false;
-                          const isFuture = day ? day > startOfUtcDay(new Date()) : false;
-                          const title = day
-                            ? `${formatDate(day)}: ${submitted ? "submitted" : isFuture ? "future day" : "no submission"}`
-                            : "empty calendar cell";
-
-                          return (
-                            <span
-                              key={day?.toISOString() ?? `${month.label}-blank-${index}`}
-                              title={title}
-                              aria-label={title}
-                              className={`h-4 w-4 rounded-[3px] ${
-                                day
-                                  ? submitted
-                                    ? "bg-[#26d07c] shadow-[0_0_12px_rgba(38,208,124,0.35)]"
-                                    : isFuture
-                                      ? "bg-[#081a42]"
-                                      : "bg-[#102855]"
-                                  : "bg-transparent"
-                              }`}
-                            />
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
+          <MemberHeatmap memberSlug={slug} months={interactiveHeatmapMonths} />
         </section>
 
         <section className="rounded-lg border border-[#1d3766] bg-[#06112c] shadow-2xl shadow-black/30">

@@ -14,6 +14,20 @@ function startOfUtcDay(value: Date) {
   return new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate()));
 }
 
+function getActionDay(value: FormDataEntryValue | null) {
+  if (typeof value !== "string" || !value) {
+    return startOfUtcDay(new Date());
+  }
+
+  const day = new Date(value);
+
+  if (Number.isNaN(day.getTime())) {
+    throw new Error("A valid day is required.");
+  }
+
+  return startOfUtcDay(day);
+}
+
 function getRosterName(value: FormDataEntryValue | null) {
   if (typeof value !== "string") {
     throw new Error("Member is required.");
@@ -83,21 +97,21 @@ async function findOrCreateMember(name: string) {
   });
 }
 
-export async function markTodayAsDone(formData: FormData) {
+export async function markDayAsDone(formData: FormData) {
   const name = getRosterName(formData.get("member"));
   const member = await findOrCreateMember(name);
-  const today = startOfUtcDay(new Date());
+  const day = getActionDay(formData.get("day"));
 
   await prisma.submission.upsert({
     where: {
       memberId_day: {
         memberId: member.id,
-        day: today,
+        day,
       },
     },
     create: {
       memberId: member.id,
-      day: today,
+      day,
     },
     update: {},
   });
@@ -108,7 +122,7 @@ export async function markTodayAsDone(formData: FormData) {
   revalidatePath(`/members/${memberSlug(name)}`);
 }
 
-export async function unmarkTodayAsDone(formData: FormData) {
+export async function unmarkDayAsDone(formData: FormData) {
   const name = getRosterName(formData.get("member"));
   const member = await prisma.member.findFirst({
     where: { name },
@@ -122,7 +136,7 @@ export async function unmarkTodayAsDone(formData: FormData) {
   await prisma.submission.deleteMany({
     where: {
       memberId: member.id,
-      day: startOfUtcDay(new Date()),
+      day: getActionDay(formData.get("day")),
     },
   });
 
@@ -130,4 +144,12 @@ export async function unmarkTodayAsDone(formData: FormData) {
   revalidatePath("/");
   revalidatePath("/members");
   revalidatePath(`/members/${memberSlug(name)}`);
+}
+
+export async function markTodayAsDone(formData: FormData) {
+  return markDayAsDone(formData);
+}
+
+export async function unmarkTodayAsDone(formData: FormData) {
+  return unmarkDayAsDone(formData);
 }
