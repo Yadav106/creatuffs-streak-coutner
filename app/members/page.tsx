@@ -3,7 +3,7 @@ import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
-const roster = ["Sahil", "Myst", "Prakhar", "Srishti", "Ashmitha", "Mazin", "Totah"];
+const roster = ["Sahil", "Myst", "Prakhar", "Srishti", "Ashmitha", "Mazin", "Totah", "Tan", "Twinkle"];
 
 function memberSlug(name: string) {
   return name.toLowerCase().replace(/\s+/g, "-");
@@ -72,7 +72,7 @@ export default async function MembersPage() {
             <p className="text-sm font-semibold uppercase tracking-[0.18em] text-[#83b7ff]">Creatuffs</p>
             <h1 className="mt-3 text-4xl font-semibold tracking-normal text-white sm:text-5xl">All members</h1>
             <p className="mt-4 max-w-xl text-base leading-7 text-[#a9c7ef]">
-              Seven writers, one daily rhythm. Each card shows personal streak progress and whether the member has
+              Nine writers, one daily rhythm. Each card shows personal streak progress and whether the member has
               checked in today.
             </p>
           </div>

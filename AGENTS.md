@@ -2,7 +2,7 @@
 
 ## 1. Product Summary
 
-A web app for a group of 7 friends who participate in a daily writing challenge.
+A web app for a group of 9 friends who participate in a daily writing challenge.
 
 Participants:
 - Sahil
@@ -12,6 +12,8 @@ Participants:
 - Ashmitha
 - Mazin
 - Totah
+- Tan
+- Twinkle
 
 Members submit writing once per day to keep their personal streak alive.
 
@@ -130,7 +132,7 @@ Hover or tap should reveal:
 ---
 
 ### 4.3 Members Page
-A page showing all 7 members as cards.
+A page showing all 9 members as cards.
 
 Each member card should show:
 - Name

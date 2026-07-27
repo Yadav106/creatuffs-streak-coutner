@@ -6,7 +6,7 @@ import { markTodayAsDone, unmarkTodayAsDone } from "./actions";
 
 export const dynamic = "force-dynamic";
 
-const roster = ["Sahil", "Myst", "Prakhar", "Srishti", "Ashmitha", "Mazin", "Totah"];
+const roster = ["Sahil", "Myst", "Prakhar", "Srishti", "Ashmitha", "Mazin", "Totah", "Tan", "Twinkle"];
 const monthLabels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function memberSlug(name: string) {
