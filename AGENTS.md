@@ -17,6 +17,7 @@ Participants:
 - Fathima
 - Mahrukh
 - Roshan
+- Aniket
 
 Members submit writing once per day to keep their personal streak alive.
 
