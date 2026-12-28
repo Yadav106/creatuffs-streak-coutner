@@ -76,12 +76,10 @@ export default async function MembersPage() {
               checked in today.
             </p>
           </div>
-          <Link
-            href="/"
-            className="w-fit rounded-md border border-[#2d5594] bg-[#081a42] px-4 py-2 text-sm font-medium text-[#c5d9f5] transition hover:border-[#83b7ff] hover:text-white"
-          >
-            Dashboard
-          </Link>
+          <nav className="flex gap-3">
+            <Link href="/calendar" className="w-fit rounded-md border border-[#2d5594] bg-[#081a42] px-4 py-2 text-sm font-medium text-[#c5d9f5] transition hover:border-[#83b7ff] hover:text-white">Calendar</Link>
+            <Link href="/" className="w-fit rounded-md border border-[#2d5594] bg-[#081a42] px-4 py-2 text-sm font-medium text-[#c5d9f5] transition hover:border-[#83b7ff] hover:text-white">Dashboard</Link>
+          </nav>
         </header>
 
         <section className="rounded-lg border border-[#1d3766] bg-[#071638] p-5 shadow-2xl shadow-black/30">

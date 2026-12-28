@@ -136,12 +136,18 @@ export default async function Home() {
           </p>
         </section>
 
-        <nav className="mt-6 flex justify-center">
+        <nav className="mt-6 flex justify-center gap-3">
           <Link
             href="/members"
             className="rounded-md border border-[#2d5594] bg-[#081a42] px-4 py-2 text-sm font-medium text-[#c5d9f5] transition hover:border-[#83b7ff] hover:text-white"
           >
             All members
+          </Link>
+          <Link
+            href="/calendar"
+            className="rounded-md border border-[#2d5594] bg-[#081a42] px-4 py-2 text-sm font-medium text-[#c5d9f5] transition hover:border-[#83b7ff] hover:text-white"
+          >
+            Calendar
           </Link>
         </nav>
 

@@ -118,6 +118,7 @@ export async function markDayAsDone(formData: FormData) {
 
   await recalculateMemberStats(member.id);
   revalidatePath("/");
+  revalidatePath("/calendar");
   revalidatePath("/members");
   revalidatePath(`/members/${memberSlug(name)}`);
 }
@@ -142,6 +143,7 @@ export async function unmarkDayAsDone(formData: FormData) {
 
   await recalculateMemberStats(member.id);
   revalidatePath("/");
+  revalidatePath("/calendar");
   revalidatePath("/members");
   revalidatePath(`/members/${memberSlug(name)}`);
 }
