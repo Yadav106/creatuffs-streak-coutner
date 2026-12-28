@@ -39,12 +39,28 @@ export function WritingCalendar({ roster, submittedDaysByName }: WritingCalendar
   const [isPending, startTransition] = useTransition();
   const today = useMemo(() => new Date(new Date().toISOString().slice(0, 10) + "T00:00:00.000Z"), []);
   const days = useMemo(() => monthDays(currentMonth), [currentMonth]);
+  const groupSubmissionDays = useMemo(
+    () => new Set(Object.values(daysByName).flat()),
+    [daysByName],
+  );
 
   const selectedKey = selectedDay ? dayKey(selectedDay) : "";
   const submittedNames = selectedKey ? roster.filter((name) => daysByName[name]?.includes(selectedKey)) : [];
 
   function moveMonth(offset: number) {
     setCurrentMonth((month) => new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + offset, 1)));
+  }
+
+  function groupStreakOn(day: Date) {
+    if (!groupSubmissionDays.has(dayKey(day))) return 0;
+
+    let streak = 0;
+    let cursor = day;
+    while (groupSubmissionDays.has(dayKey(cursor))) {
+      streak += 1;
+      cursor = new Date(cursor.getTime() - dayInMs);
+    }
+    return streak;
   }
 
   function updateWritingStatus(name: string, checked: boolean) {
@@ -96,6 +112,7 @@ export function WritingCalendar({ roster, submittedDaysByName }: WritingCalendar
             if (!day) return <div key={`blank-${index}`} className="aspect-square" />;
             const key = dayKey(day);
             const submittedCount = roster.filter((name) => daysByName[name]?.includes(key)).length;
+            const streak = groupStreakOn(day);
             const future = day.getTime() > today.getTime();
             return (
               <button
@@ -104,10 +121,11 @@ export function WritingCalendar({ roster, submittedDaysByName }: WritingCalendar
                 disabled={future}
                 onClick={() => setSelectedDay(day)}
                 className={`aspect-square rounded-md border p-1 text-center transition sm:p-2 ${future ? "cursor-not-allowed border-[#102855] bg-[#050d22] text-[#405477]" : submittedCount > 0 ? "border-[#247a50] bg-[#174d2e] text-[#e7fff0] hover:bg-[#21643a]" : "border-[#1d3766] bg-[#081a42] text-[#c5d9f5] hover:border-[#83b7ff]"}`}
-                aria-label={`${dateFormatter.format(day)}: ${submittedCount} submissions`}
+                aria-label={`${dateFormatter.format(day)}: ${submittedCount} submissions, group streak ${streak}`}
               >
                 <span className="block text-sm font-semibold sm:text-base">{day.getUTCDate()}</span>
-                <span className="hidden text-[10px] text-[#bdf2ce] sm:block">{submittedCount ? `${submittedCount} wrote` : "—"}</span>
+                <span className="hidden text-[10px] text-[#bdf2ce] sm:block">{submittedCount ? `${streak} day streak` : "0 streak"}</span>
+                <span className="block text-[10px] text-[#a9c7ef] sm:hidden">{streak}</span>
               </button>
             );
           })}
