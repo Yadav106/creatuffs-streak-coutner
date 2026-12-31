@@ -18,6 +18,7 @@ Participants:
 - Mahrukh
 - Roshan
 - Aniket
+- Loretta
 
 Members submit writing once per day to keep their personal streak alive.
 

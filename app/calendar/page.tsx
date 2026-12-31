@@ -4,7 +4,7 @@ import { WritingCalendar } from "./writing-calendar";
 
 export const dynamic = "force-dynamic";
 
-const roster = ["Sahil", "Myst", "Prakhar", "Srishti", "Ashmitha", "Mazin", "Totah", "Tan", "Twinkle", "Fathima", "Mahrukh", "Roshan", "Aniket"];
+const roster = ["Sahil", "Myst", "Prakhar", "Srishti", "Ashmitha", "Mazin", "Totah", "Tan", "Twinkle", "Fathima", "Mahrukh", "Roshan", "Aniket", "Loretta"];
 
 function dateKey(value: Date) {
   return new Date(Date.UTC(value.getUTCFullYear(), value.getUTCMonth(), value.getUTCDate())).toISOString().slice(0, 10);
